@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>FC26 — Champions League Style</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  color-scheme: dark;
+}
+body {
+  margin:0; padding:18px 14px 22px;
+  font-family: system-ui,-apple-system,Segoe UI,sans-serif;
+  background: radial-gradient(circle at center, #001b43 0%, #000814 70%);
+  color:#e5e7eb;
+}
+@media (min-width:900px){
+  body{ padding:24px 28px 28px; }
+}
+h1 {
+  text-align:center;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  font-size:22px;
+  margin:6px 0 2px;
+}
+.subtitle {
+  text-align:center;
+  font-size:12px;
+  color:#9ca3af;
+  margin-bottom:14px;
+}
+.badge {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid rgba(148,163,184,0.5);
+  background:radial-gradient(circle at top left, rgba(148,163,184,0.32), rgba(15,23,42,0.9));
+  font-size:10px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:#e5e7eb;
+  box-shadow:0 10px 30px rgba(15,23,42,0.8);
+}
+.badge-dot {
+  width:7px;height:7px;border-radius:999px;
+  background:#22c55e;
+  box-shadow:0 0 0 4px rgba(34,197,94,0.3);
+}
+.header-wrap {
+  text-align:center;
+  margin-bottom:6px;
+}
+.ucl-mark{
+  display:flex;
+  justify-content:center;
+  margin-bottom:8px;
+}
+.ucl-logo{
+  height:40px;
+  max-width:160px;
+  filter: drop-shadow(0 0 10px rgba(15,23,42,0.9));
+}
+@media (min-width:700px){
+  .ucl-logo{ height:52px; max-width:220px; }
+}
+
+.app-grid {
+  max-width:1100px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);
+  gap:18px;
+}
+@media (max-width:900px){
+  .app-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+.card {
+  background:radial-gradient(circle at top left, rgba(30,64,175,0.35), rgba(15,23,42,0.98));
+  border-radius:18px;
+  padding:12px 12px 14px;
+  border:1px solid rgba(148,163,184,0.5);
+  box-shadow:
+    0 20px 60px rgba(15,23,42,0.95),
+    0 0 0 1px rgba(15,23,42,0.9) inset;
+  backdrop-filter:blur(16px);
+}
+@media (min-width:700px){
+  .card{ padding:14px 16px 16px; }
+}
+
+.card-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
+  margin-bottom:10px;
+}
+.card-header h2 {
+  margin:0;
+  font-size:12px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:#bfdbfe;
+}
+.card-header small {
+  font-size:11px;
+  color:#9ca3af;
+}
+.btn {
+  border-radius:999px;
+  border:1px solid rgba(248,250,252,0.2);
+  padding:7px 12px;
+  font-size:11px;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  cursor:pointer;
+  background:radial-gradient(circle at top left,#f97316,#ef4444);
+  color:#f9fafb;
+  font-weight:600;
+  box-shadow:
+    0 14px 35px rgba(248,113,113,0.6),
+    0 0 0 1px rgba(127,29,29,0.8) inset;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.btn:hover {
+  transform:translateY(-1px);
+  box-shadow:
+    0 18px 45px rgba(248,113,113,0.75),
+    0 0 0 1px rgba(127,29,29,1) inset;
+}
+.btn:active {
+  transform:translateY(1px);
+  box-shadow:
+    0 10px 25px rgba(127,29,29,0.9),
+    0 0 0 1px rgba(127,29,29,1) inset;
+}
+.btn-icon {
+  font-size:13px;
+}
+
+@media (max-width:600px){
+  .card-header{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .btn{
+    align-self:flex-end;
+    padding:7px 14px;
+  }
+}
+
+/* Fixtures */
+
+.fixtures {
+  max-height:calc(100vh - 230px);
+  overflow-y:auto;
+  padding-right:4px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(148,163,184,0.9) transparent;
+}
+.fixtures::-webkit-scrollbar{width:6px;}
+.fixtures::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#94a3b8,#64748b);
+  border-radius:999px;
+}
+
+.round-block {
+  margin-bottom:12px;
+  padding-bottom:8px;
+  border-bottom:1px dashed rgba(148,163,184,0.4);
+}
+.round-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:4px;
+}
+.round-title {
+  font-size:11px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:#9ca3af;
+}
+.round-meta {
+  font-size:10px;
+  color:#6b7280;
+}
+
+.match {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:7px 8px;
+  margin:4px 0;
+  border-radius:12px;
+  background:radial-gradient(circle at top left, rgba(15,23,42,0.94), rgba(15,23,42,0.85));
+  border:1px solid rgba(51,65,85,0.9);
+}
+.match-teams {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:11px;
+}
+.team-line {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.team-line.away {
+  justify-content:flex-end;
+}
+.team-name {
+  max-width:140px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.team-name.home {
+  font-weight:500;
+  color:#e5e7eb;
+}
+.team-name.away {
+  color:#9ca3af;
+}
+.logo {
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#020617;
+  box-shadow:0 0 0 1px rgba(15,23,42,0.9);
+}
+
+/* Scores */
+
+.match-score {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex-shrink:0;
+}
+.scorebox {
+  width:44px;
+  padding:4px 3px;
+  border-radius:9px;
+  border:1px solid rgba(148,163,184,0.8);
+  background:#020617;
+  color:#e5e7eb;
+  text-align:center;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+.scorebox:focus {
+  outline:none;
+  border-color:#38bdf8;
+  box-shadow:
+    0 0 0 1px rgba(56,189,248,0.9),
+    0 0 0 6px rgba(56,189,248,0.25);
+  background:#020617;
+}
+.score-sep {
+  font-size:13px;
+  font-weight:600;
+  color:#9ca3af;
+}
+
+@media (max-width:600px){
+  .match{
+    padding:8px 9px;
+  }
+  .team-name{ max-width:120px; }
+  .scorebox{
+    width:52px;
+    padding:6px 4px;
+    font-size:14px;
+  }
+}
+
+/* Table */
+
+.table-wrap {
+  overflow-x:auto;
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+th,td {
+  padding:6px 4px;
+  text-align:center;
+}
+thead th {
+  font-size:11px;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:#9ca3af;
+  border-bottom:1px solid rgba(148,163,184,0.5);
+  background:rgba(15,23,42,0.98);
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+tbody tr:nth-child(odd) td {
+  background:radial-gradient(circle at top left, rgba(15,23,42,0.95), rgba(15,23,42,0.9));
+}
+tbody tr:nth-child(even) td {
+  background:radial-gradient(circle at top right, rgba(15,23,42,0.92), rgba(15,23,42,0.86));
+}
+tbody tr:first-child td {
+  background:linear-gradient(90deg, rgba(251,191,36,0.24), rgba(15,23,42,0.96));
+  box-shadow:inset 1px 0 0 rgba(250,204,21,0.55);
+}
+tbody tr:first-child td:first-child::before {
+  content:"★";
+  color:#facc15;
+  margin-right:2px;
+  font-size:11px;
+}
+.pos {
+  font-variant-numeric:tabular-nums;
+  color:#9ca3af;
+  font-size:12px;
+}
+.teamcell {
+  text-align:left;
+  padding-left:6px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.teamcell-name {
+  font-weight:500;
+  color:#e5e7eb;
+}
+.teamcell-logo {
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#020617;
+  box-shadow:0 0 0 1px rgba(15,23,42,0.95);
+}
+.stat {
+  font-variant-numeric:tabular-nums;
+}
+.gd-pos { color:#4ade80; }
+.gd-neg { color:#fb7185; }
+.gd-zero { color:#e5e7eb; }
+
+.hint {
+  margin-top:6px;
+  font-size:10px;
+  color:#9ca3af;
+}
+</style>
+</head>
+<body>
+
+<div class="header-wrap">
+  <div class="ucl-mark">
+    <img class="ucl-logo" src="https://upload.wikimedia.org/wikipedia/commons/0/0a/UEFA_Champions_League_logo.svg" alt="UEFA Champions League">
+  </div>
+  <div class="badge">
+    <span class="badge-dot"></span>
+    <span>FC26 · Champions League Mini</span>
+  </div>
+  <h1>FC26 — мини-лига</h1>
+  <div class="subtitle">Логотипы в матчах, таблице и шапке — всё как в Лиге чемпионов, только в вашем зале :)</div>
+</div>
+
+<div class="app-grid">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Матчи по турам</h2>
+        <small>Вводи счёт — таблица справа пересчитается автоматически.</small>
+      </div>
+    </div>
+    <div class="fixtures" id="fixtures"></div>
+    <div class="hint">Пустое поле = матч не учитывается. Можно заполнять в любом порядке.</div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Турнирная таблица</h2>
+        <small>Победа — 3 очка, ничья — 1, поражение — 0.</small>
+      </div>
+      <button class="btn" id="reset-btn">
+        <span class="btn-icon">⟲</span>
+        <span>Сбросить</span>
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="text-align:left;padding-left:10px;">Команда</th>
+            <th>И</th>
+            <th>В</th>
+            <th>Н</th>
+            <th>П</th>
+            <th>ЗМ</th>
+            <th>ПМ</th>
+            <th>РМ</th>
+            <th>О</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const logos = {
+  "Барселона":"https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg",
+  "Ливерпуль":"https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg",
+  "Бавария":"https://upload.wikimedia.org/wikipedia/commons/0/0c/FC_Bayern_M%C3%BCnchen_Logo_2017.png",
+  "ПСЖ":"https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg",
+  "Реал Мадрид":"https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg"
+};
+
+const teams = Object.keys(logos);
+
+const matches = [
+ {round:1, home:"Ливерпуль", away:"Реал Мадрид"},
+ {round:1, home:"Бавария", away:"ПСЖ"},
+ {round:2, home:"Барселона", away:"Реал Мадрид"},
+ {round:2, home:"Ливерпуль", away:"Бавария"},
+ {round:3, home:"Барселона", away:"ПСЖ"},
+ {round:3, home:"Реал Мадрид", away:"Бавария"},
+ {round:4, home:"Барселона", away:"Бавария"},
+ {round:4, home:"ПСЖ", away:"Ливерпуль"},
+ {round:5, home:"Барселона", away:"Ливерпуль"},
+ {round:5, home:"ПСЖ", away:"Реал Мадрид"},
+ {round:6, home:"Реал Мадрид", away:"Ливерпуль"},
+ {round:6, home:"ПСЖ", away:"Бавария"},
+ {round:7, home:"Реал Мадрид", away:"Барселона"},
+ {round:7, home:"Бавария", away:"Ливерпуль"},
+ {round:8, home:"ПСЖ", away:"Барселона"},
+ {round:8, home:"Бавария", away:"Реал Мадрид"},
+ {round:9, home:"Бавария", away:"Барселона"},
+ {round:9, home:"Ливерпуль", away:"ПСЖ"},
+ {round:10, home:"Ливерпуль", away:"Барселона"},
+ {round:10, home:"Реал Мадрид", away:"ПСЖ"}
+];
+
+const inputs = [];
+
+function buildFixtures(){
+  const container = document.getElementById("fixtures");
+  container.innerHTML = "";
+  const rounds = {};
+  matches.forEach((m,i)=>{
+    if(!rounds[m.round]) rounds[m.round] = [];
+    rounds[m.round].push({...m,index:i});
+  });
+
+  Object.keys(rounds).sort((a,b)=>a-b).forEach(r=>{
+    const block = document.createElement("div");
+    block.className = "round-block";
+
+    const header = document.createElement("div");
+    header.className = "round-header";
+    header.innerHTML = `
+      <div class="round-title">Тур ${r}</div>
+      <div class="round-meta">${rounds[r].length} матч(а)</div>
+    `;
+    block.appendChild(header);
+
+    rounds[r].forEach(m=>{
+      const matchDiv = document.createElement("div");
+      matchDiv.className = "match";
+
+      const teamsDiv = document.createElement("div");
+      teamsDiv.className = "match-teams";
+
+      const homeLine = document.createElement("div");
+      homeLine.className = "team-line home";
+      homeLine.innerHTML = `
+        <img class="logo" src="${logos[m.home]}" alt="${m.home}">
+        <span class="team-name home">${m.home}</span>
+      `;
+
+      const awayLine = document.createElement("div");
+      awayLine.className = "team-line away";
+      awayLine.innerHTML = `
+        <span class="team-name away">${m.away}</span>
+        <img class="logo" src="${logos[m.away]}" alt="${m.away}">
+      `;
+
+      teamsDiv.appendChild(homeLine);
+      teamsDiv.appendChild(awayLine);
+
+      const scoreDiv = document.createElement("div");
+      scoreDiv.className = "match-score";
+
+      const homeInput = document.createElement("input");
+      homeInput.type = "number";
+      homeInput.min = "0";
+      homeInput.className = "scorebox";
+      homeInput.setAttribute("aria-label","Голы "+m.home);
+
+      const sep = document.createElement("span");
+      sep.className = "score-sep";
+      sep.textContent = ":";
+
+      const awayInput = document.createElement("input");
+      awayInput.type = "number";
+      awayInput.min = "0";
+      awayInput.className = "scorebox";
+      awayInput.setAttribute("aria-label","Голы "+m.away);
+
+      scoreDiv.appendChild(homeInput);
+      scoreDiv.appendChild(sep);
+      scoreDiv.appendChild(awayInput);
+
+      matchDiv.appendChild(teamsDiv);
+      matchDiv.appendChild(scoreDiv);
+
+      block.appendChild(matchDiv);
+
+      inputs[m.index] = {h: homeInput, a: awayInput};
+      homeInput.addEventListener("input",updateTable);
+      awayInput.addEventListener("input",updateTable);
+    });
+
+    container.appendChild(block);
+  });
+}
+
+function updateTable(){
+  const stats = {};
+  teams.forEach(t=>{
+    stats[t] = {p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};
+  });
+
+  matches.forEach((m,i)=>{
+    const inp = inputs[i];
+    if(!inp) return;
+    const h = parseInt(inp.h.value,10);
+    const a = parseInt(inp.a.value,10);
+    if(Number.isNaN(h) || Number.isNaN(a)) return;
+
+    stats[m.home].p++; stats[m.away].p++;
+    stats[m.home].gf += h; stats[m.home].ga += a;
+    stats[m.away].gf += a; stats[m.away].ga += h;
+
+    if(h>a){
+      stats[m.home].w++; stats[m.away].l++; stats[m.home].pts += 3;
+    } else if(a>h){
+      stats[m.away].w++; stats[m.home].l++; stats[m.away].pts += 3;
+    } else {
+      stats[m.home].d++; stats[m.away].d++; stats[m.home].pts++; stats[m.away].pts++;
+    }
+  });
+
+  const rows = teams.map(t=>({
+    team:t,
+    ...stats[t],
+    gd: stats[t].gf - stats[t].ga
+  })).sort((a,b)=>{
+    if(b.pts !== a.pts) return b.pts - a.pts;
+    if(b.gd !== a.gd) return b.gd - a.gd;
+    if(b.gf !== a.gf) return b.gf - a.gf;
+    return a.team.localeCompare(b.team,"ru");
+  });
+
+  const tbody = document.getElementById("table-body");
+  tbody.innerHTML = "";
+  rows.forEach((r,i)=>{
+    const tr = document.createElement("tr");
+
+    const pos = document.createElement("td");
+    pos.className = "pos";
+    pos.textContent = i+1;
+
+    const teamTd = document.createElement("td");
+    teamTd.style.textAlign = "left";
+    teamTd.style.paddingLeft = "10px";
+
+    const cell = document.createElement("div");
+    cell.className = "teamcell";
+
+    const img = document.createElement("img");
+    img.className = "teamcell-logo";
+    img.src = logos[r.team];
+    img.alt = r.team;
+
+    const name = document.createElement("span");
+    name.className = "teamcell-name";
+    name.textContent = r.team;
+
+    cell.appendChild(img);
+    cell.appendChild(name);
+    teamTd.appendChild(cell);
+
+    function statCell(val, cls){
+      const td = document.createElement("td");
+      td.className = "stat" + (cls ? " " + cls : "");
+      td.textContent = val;
+      return td;
+    }
+
+    tr.appendChild(pos);
+    tr.appendChild(teamTd);
+    tr.appendChild(statCell(r.p));
+    tr.appendChild(statCell(r.w));
+    tr.appendChild(statCell(r.d));
+    tr.appendChild(statCell(r.l));
+    tr.appendChild(statCell(r.gf));
+    tr.appendChild(statCell(r.ga));
+    let gdClass = r.gd > 0 ? "gd-pos" : r.gd < 0 ? "gd-neg" : "gd-zero";
+    tr.appendChild(statCell(r.gd, gdClass));
+    tr.appendChild(statCell(r.pts));
+
+    tbody.appendChild(tr);
+  });
+}
+
+function resetAll(){
+  inputs.forEach(inp=>{
+    if(!inp) return;
+    inp.h.value = "";
+    inp.a.value = "";
+  });
+  updateTable();
+}
+
+buildFixtures();
+updateTable();
+document.getElementById("reset-btn").addEventListener("click", resetAll);
+</script>
+</body>
+</html>
